@@ -1,369 +1,267 @@
-# AI Travel Planner
-
-**Student-Friendly Group Travel & Budget Planner for Indian Destinations**  
-*Built with React, TypeScript, Tailwind CSS, Firebase Authentication, and Cloud Firestore*
-
----
-
-## 1. Project Title and Overview
-
-**AI Travel Planner** is a responsive full-featured web application designed for college student groups and budget-conscious travellers planning multi-day trips across popular Indian destinations (**Jaipur**, **Rishikesh**, **Goa**, **Manali**, and **Udaipur**).
-
-The application allows authenticated users to create and manage group trips, configure travel dates and daily group budgets in Indian Rupees (INR), explore curated student-budget attractions, build and reorder day-wise itineraries, generate and optimize schedules using a built-in rule-based planner assistant, and track real-time budget utilization across transport, accommodation, food, activities, and miscellaneous expenses. All user trip configurations and itinerary items are persisted in **Cloud Firestore** under authenticated user ownership.
-
----
-
-## 2. Problem Statement
-
-Planning a group trip on a student budget typically involves fragmented tools: notes apps for place ideas, spreadsheets for splitting accommodation and transport estimates, and manual calculations to avoid overspending per day. Existing commercial travel portals focus heavily on hotel/flight bookings rather than collaborative day-wise pacing, student entry discounts, transparent per-person INR breakdowns, or quick "what-if" budget optimization.
-
-**AI Travel Planner** addresses this gap by combining trip setup validation, curated destination discovery, interactive day-wise scheduling, rule-based itinerary optimization, and live INR cost tracking inside a single persistent web workspace.
-
----
-
-## 3. Project Objectives
-
-1. **Authenticated Personal Trip Workspace:** Provide secure user registration and login using Firebase Authentication (Email/Password and Google Sign-In) so each user's saved trips remain private and accessible across sessions.
-2. **Validated Group Trip Configuration:** Enforce structured trip inputs including destination selection, departure/return date validation (up to 14 days), group size (1–20 travellers), daily group budget (INR), and travel interests.
-3. **Curated Student-Budget Discovery:** Present destination-specific places with estimated per-person entry/activity costs, student discount notes, recommended time slots, and duplicate-prevention when adding stops to an itinerary.
-4. **Interactive Day-Wise Scheduling & Rule-Based Optimization:** Enable adding, editing, reordering, deleting (with undo), and generating/optimizing day-wise schedules while clearly disclosing demo/rule-based AI behavior.
-5. **Real-Time INR Budget Transparency:** Compute category breakdowns, daily expenditure caps, per-person totals, and over-budget alerts dynamically whenever itinerary items or stay/food/transport assumptions change.
-6. **Strict Database Security:** Enforce owner-based Firestore Security Rules (`owner_id == request.auth.uid`) and schema validation across all read and write operations.
-
----
-
-## 4. Key Features
-
-- **Firebase Authentication Gate:** Email/Password registration and login (`updateProfile` display name support), Google Sign-In (`signInWithPopup`), persistent session restoration (`onAuthStateChanged`), and sign-out.
-- **Cloud Firestore Real-Time Sync:** Live `onSnapshot` listeners for user-owned `trips` and `itinerary_items`, backed by batched atomic writes (`writeBatch`) and debounced budget assumption saves.
-- **Smart Trip Dashboard:** Time-of-day greeting, trip KPI cards (total trips, upcoming trips, completed trips, total estimated spend, average cost per traveller), saved trip management (View, Edit, Delete with confirmation), quick starter-trip creation, and a session activity feed.
-- **Curated Destination Explorer:** 30 primary curated places across 5 Indian destinations (plus 10 destination-local extras used by the planner), searchable and filterable by destination and category (`Heritage`, `Adventure`, `Food & Markets`, `Nature & Views`, `Culture`), with cost/duration sorting and per-day addition.
-- **Interactive Itinerary & Rule-Based Assistant:** Day-grouped timeline with inline item editing, move up/down reordering, custom activity creation, undo removal, one-click itinerary generation, budget optimization, day lightening/replanning, and natural-language command parsing.
-- **Live Budget Summary & Visualizations:** Editable transport, hostel/stay, food, and miscellaneous assumptions alongside interactive category distribution, daily spend vs. daily budget cap bars, and per-person vs. group totals.
-- **Dark & Light Theme Support:** Persistent theme toggle in the navbar (`localStorage` key `ai-travel-planner-theme`) adapting all pages, charts, forms, and modals.
-
----
-
-## 5. Application Pages and Their Functionality
-
-All primary pages are rendered inside the authenticated workspace in `src/App.tsx` and navigated via `src/components/Navbar.tsx`:
-
-1. **Authentication Gate (`src/components/AuthGate.tsx`)**
-   - Displayed before login/registration.
-   - Supports Email/Password sign-in, new account creation (with full name, email, password, and password confirmation), and Google Sign-In via popup.
-   - Maps Firebase Auth error codes to readable user-facing feedback (`mapAuthErrorMessage` in `src/lib/firestoreError.ts`).
-
-2. **Dashboard (`src/components/DashboardPage.tsx`)**
-   - Displays personalized greeting, active trip context, and quick shortcuts to all planner pages.
-   - Dynamically computes travel statistics across all saved user trips (total trips, upcoming, completed, total expenditure, average per traveller).
-   - Lists saved trip cards with **View**, **Edit**, and **Delete** (with confirmation dialog) actions, plus **Load Starter Trips** when empty and a session **Trip Activity** feed.
-
-3. **Trip Setup (`src/components/TripSetupPage.tsx`)**
-   - Create or edit a trip with trip title, destination selector (`jaipur`, `rishikesh`, `goa`, `manali`, `udaipur`), departure and return date pickers, traveller stepper (1–20), daily group budget in INR (`₹500`–`₹10,00,000`), and travel interest chips.
-   - Performs client-side validation (rejects missing titles `< 2` chars, return dates earlier than departure dates, durations `> 14` days, invalid traveller counts, and out-of-range budgets).
-   - Shows live estimated total trip budget, per-person total, and per-person daily budget before saving to Firestore.
-
-4. **Explore Places (`src/components/ExplorePlacesPage.tsx`)**
-   - Reads curated places from Firestore `places` collection (when populated) or falls back cleanly to bundled `CURATED_PLACES` (`src/data/sampleData.ts`).
-   - Provides keyword search, destination filter, category chips, sorting (`Recommended`, `Lowest Cost`, `Shortest Visit`), target day selector, and duplicate-entry checks before adding to Firestore `itinerary_items`.
-
-5. **Itinerary (`src/components/ItineraryPage.tsx`)**
-   - Groups itinerary stops by day with time slots, durations, categories, student notes, recommendation reasons, and per-person/group costs.
-   - Supports inline editing, up/down sequence reordering, deletion with Undo, adding curated or custom places, and an **AI Travel Assistant** panel for generating, optimizing, lightening, or chatting with the rule-based planner.
-
-6. **Budget Summary (`src/components/BudgetSummaryPage.tsx`)**
-   - Calculates and displays total trip budget, total estimated expenses, remaining balance/overspend alert, budget utilization percentage, and per-person totals via `calculateBudgetSummary()` (`src/utils/budget.ts`).
-   - Allows live tuning and resetting of `transportTotal`, `accommodationPerNightPerPerson`, `foodPerDayPerPerson`, and `miscTotal` (persisted to Firestore after an 800 ms debounce), updating category breakdown and daily expenditure charts immediately.
-
----
-
-## 6. Technology Stack
-
-| Layer | Technology / Package | Purpose |
-| :--- | :--- | :--- |
-| **Frontend Framework** | React `19.0.1` + React DOM `19.0.1` | Component-based SPA UI and state management |
-| **Language** | TypeScript `7.0.2` (`tsc --noEmit`) | Static type safety across components, services, and data models |
-| **Build Tool** | Vite `8.3.0` (`@vitejs/plugin-react` `6.1.1`) | Fast dev server (port `3000`) and production bundling |
-| **Styling** | Tailwind CSS `4.3.3` (`@tailwindcss/vite`) | Utility-first responsive layout, dark/light theme classes |
-| **Icons & Motion** | `lucide-react` `0.546.0`, `motion` `12.23.24` | UI iconography |
-| **Backend Services (BaaS)** | Firebase JS SDK `13.4.0` (`firebase/auth`, `firebase/firestore`) | User authentication, real-time NoSQL persistence, security rules |
-| **Rules Linting** | ESLint `10.16.0` + `@firebase/eslint-plugin-security-rules` `0.0.2` | Static security audit of `firestore.rules` |
-| **Template Packages Installed** | `@google/genai` `2.4.0`, `express` `4.21.2`, `dotenv` `17.2.3`, `tsx` `4.21.0` | Present in `package.json` template; **not** imported or executed by the current client-only SPA |
-
----
-
-## 7. Frontend Architecture
-
-```text
+AI Travel Planner
+A full-stack web application for planning budget-friendly group trips with worldwide photo-based destination discovery, day-wise itinerary management, INR budget tracking, expense splitting, weather forecasts, and a server-side Gemini AI planner with automatic rule-based fallback.
+Built with React 19, TypeScript, Tailwind CSS v4, Express, Firebase Authentication, Cloud Firestore, and free public APIs (Wikipedia/Wikimedia Commons and Open-Meteo).
+Table of Contents
+Project Overview & Objectives
+Key Features
+AI vs. Rule-Based Fallback Behavior
+Technology Stack
+Architecture
+Project Folder Structure
+Local Installation & Run Instructions
+Environment Variables
+Firebase Setup Requirements
+API & Backend Configuration
+Testing & Verification
+Known Limitations
+Acknowledgements & Data Attribution
+Project Overview & Objectives
+Planning a student or group trip often splits work across notes apps, image searches, spreadsheets, and manual cost splitting. AI Travel Planner brings these workflows into one responsive workspace backed by user-isolated cloud storage:
+Authenticated Personal Workspace — Secure sign-in via Firebase Authentication (Email/Password and Google Sign-In) with private, owner-scoped Firestore data.
+Worldwide Destination Discovery — Photo-backed search for cities, regions, and countries using Wikipedia and Wikimedia Commons, alongside a curated student-budget catalog of 5 Indian hubs.
+Structured Trip & Itinerary Planning — Validated trip creation (dates, group size, daily budget, interests) and editable day-wise schedules with reordering, notes, and undo on delete.
+Transparent INR Budgeting & Expense Splitting — Real-time category/daily budget tracking plus exact paise-level equal expense splitting and settlement suggestions.
+Dual-Engine Planning Assistance — Live Gemini AI itinerary generation, optimization, day replanning, and chat via an authenticated Express backend, with graceful fallback to a deterministic rule-based engine when Gemini is unavailable or unconfigured.
+Zero-Cost Public Data Integrations — Free weather forecasts (Open-Meteo) and destination photos/summaries (Wikipedia/Wikimedia Commons) with caching and graceful degradation.
+Key Features
+Worldwide Photo-Based Destination Explorer (ExplorePlacesPage.tsx)
+Worldwide Search Tab: Search cities, regions, or countries globally (quick suggestions include Varanasi, Jaipur, Delhi, Manali, Goa, Rishikesh, Paris, Tokyo, London, Bali, and Dubai) powered by /api/explore/search (Wikipedia & Wikimedia Commons).
+Rich Attraction Cards: Displays photos with safe HTTPS host validation and graceful styled fallbacks (PlaceArtwork), location label, inferred category, concise description, suggested visit window, and Wikipedia source links.
+Honest Metadata: External Wikipedia attractions never fabricate ticket prices or visit durations; they display "Entry info varies" and "Flexible duration" so users can adjust estimates before saving.
+Curated India Hubs Tab: Preserves all 5 curated Indian hubs (jaipur, rishikesh, goa, manali, udaipur) with 30 primary curated places (plus 10 destination-local extras used by the planner — 40 total), filterable by hub, keyword, and category.
+Accessible Without an Active Trip: Users can explore destinations immediately after sign-in, even before creating their first trip.
+Add Destinations to Any Trip & Day
+Clicking Add to Trip opens an accessible modal (role="dialog", Escape to close) to choose any existing trip and target itinerary day (1–tripDays).
+Prevents duplicate entries against the selected trip (checking normalized placeId and name).
+Lets users confirm or adjust visit duration (0.5–16 hrs) and per-person INR entry cost before persisting to Firestore (createItineraryItemInFirestore).
+If no trips exist yet, displays an empty state with a Create Trip call-to-action button.
+Trip Creation & Management (DashboardPage.tsx, TripSetupPage.tsx, TripCard.tsx)
+Dashboard: Time-of-day greeting, trip KPIs (total, upcoming, completed, total estimated spend, average per traveller), saved trip spotlight, trip filters, delete confirmation, quick starter-trip creation, and a session-only activity feed.
+Trip Setup (Create & Edit): Validates trip title (2–120 chars), destination hub (jaipur, rishikesh, goa, manali, udaipur), dates (end_date >= start_date, max 14 days), group size (1–20), daily group budget (₹500–₹10,00,000), and travel interests (adventure, heritage, food, nature, shopping, culture), with live budget preview.
+Day-Wise Itinerary Planning (ItineraryPage.tsx)
+Day filter tabs (All Days or individual days) with day dates, stop counts, planned hours, and daily activity spend.
+Add curated or custom stops, edit stop details inline, move stops up/down within a day, and delete stops with an Undo option.
+Integrated AI Travel Assistant panel for generating plans, optimizing for budget, modifying a single day (lighten or replan), and conversational trip commands with preview-before-apply.
+Budget Summary (BudgetSummaryPage.tsx)
+Computes total trip budget, estimated expenses, remaining/overspend balance, utilization percentage, per-person total, and per-person daily cost via calculateBudgetSummary() (src/utils/budget.ts).
+Editable assumptions for transport, accommodation (per night per person), food (per day per person), and miscellaneous expenses with reset-to-defaults and 800 ms debounced Firestore persistence.
+Interactive category donut chart and daily expenditure vs. budget cap bars adapted to Light and Dark themes.
+Expense Splitter (ExpenseSplitterPanel.tsx, src/utils/expenseSplitter.ts)
+Manage trip participants (up to 20 travellers) and log actual shared expenses with title, INR amount, date, category (food, transport, accommodation, activities, shopping, misc), payer, and participating travellers.
+Exact Integer-Paise Rounding: Splits expenses equally using integer paise math so individual shares always sum exactly to the original amount.
+Shows each traveller's total paid, fair share, net balance (owed vs. owes), category totals, and simplified settlement transfers.
+Full create, edit, and delete support with validation and empty-state guidance.
+Persistence note: Stored client-side per user and per trip in browser localStorage (ai_travel_planner_expenses_v1:<userId>:<tripId>), keeping existing Firestore schemas untouched.
+PDF Export & Trip Sharing (PrintableTripReport.tsx, src/utils/tripSharing.ts)
+Print-to-PDF Export: Renders a dedicated white-background, print-only report (@media print via window.print()) containing trip overview, budget breakdown, day-wise itinerary, local expense split summary, and valid weather snapshot (if available).
+Read-Only Trip Sharing: Uses the native Web Share API with an Async Clipboard API fallback to share a concise text summary. Strictly allowlists public-safe trip fields (never includes UIDs, emails, document IDs, tokens, or local expenses).
+Weather Forecast (TripWeatherPanel.tsx, src/services/weatherService.ts)
+Fetches free current conditions and 14-day daily forecasts from Open-Meteo (https://api.open-meteo.com/v1/forecast) using verified destination coordinates in src/data/placeCoordinates.ts.
+Displays temperature (°C), feels-like, humidity, wind speed, condition icons, min/max temps, rain probability, and rain advisories.
+Matches forecast dates directly against trip dates (with an explicit notice when trip dates fall outside the 14-day window).
+Includes 30-minute caching (memory + sessionStorage), concurrent request deduplication, manual refresh cooldown, timeout handling, and graceful unavailable fallbacks so planning is never blocked.
+Light & Dark Themes with Teal Accent
+First visit respects the user's system preference (prefers-color-scheme) via an inline script in index.html (preventing flash of wrong theme) and persists manual toggles in localStorage (ai-travel-planner-theme).
+Theme palette defined in src/index.css and mirrored in src/styles/themeTokens.ts:
+Token Role	Light Theme	Dark Theme
+Background (Canvas)	#F4F8F7	#142321
+Card Surface	#FFFFFF	#203330
+Primary Text	#183331	#E7F3F0
+Secondary Text	#64748B	#A7BBB5
+Primary Accent	#0D9488	#36B8AA
+Soft Accent Tint	#DCEFEB	#294641
+Firebase Authentication & Cloud Firestore Persistence
+Authentication: Email/Password registration/sign-in (updateProfile display name) and Google Sign-In (signInWithPopup) with persistent session restoration (onAuthStateChanged).
+Firestore Sync: Real-time onSnapshot subscriptions for user-owned trips and itinerary_items, atomic writeBatch writes, optional read-only places catalog loading (with fallback to bundled CURATED_PLACES), and strict owner-based firestore.rules.
+AI vs. Rule-Based Fallback Behavior
+This project uses a hybrid dual-engine design (src/services/aiPlannerService.ts + server/geminiPlanner.ts):
+Live Gemini AI Backend (GeminiBackendPlannerService -> /api/ai/*):
+Uses the official @google/genai SDK on the Express server (server/geminiPlanner.ts), defaulting to model gemini-3.5-flash-lite (overrideable via GEMINI_MODEL).
+Runs only when GEMINI_API_KEY is configured on the server and the user passes Firebase ID token verification.
+Supports structured JSON itinerary generation (/api/ai/generate), budget optimization (/api/ai/optimize), day lightening/replanning (/api/ai/modify-day), and conversational commands (/api/ai/chat), validated and sanitized server-side by server/aiValidation.ts.
+Returns engineSource: 'gemini-backend' along with the model identifier.
+Deterministic Rule-Based Fallback (RuleBasedDemoPlannerService):
+Built directly into src/services/aiPlannerService.ts using local destination pools (CURATED_PLACES + DESTINATION_LOCAL_EXTRAS), interest/zone/budget scoring, iterative cost trimming, and regex/keyword chat parsing.
+Automatically activates if GEMINI_API_KEY is missing/unconfigured, the request times out, or Gemini returns a transient upstream error (429, 5xx).
+Does not fall back on authentication/authorization failures (401/403) or malformed request payloads (400/413/415).
+Returns engineSource: 'demo-rule-based' and fallbackReason so the UI transparently indicates when the rule-based engine was used instead of live Gemini.
+Technology Stack
+Layer	Technology	Purpose
+Frontend	React 19.0.1, React DOM 19.0.1	Modular SPA components and state hooks
+Language	TypeScript 7.0.2 (tsc --noEmit)	Static typing across client and server
+Build & Dev	Vite 8.3.0, @vitejs/plugin-react 6.1.1, tsx 4.21.0	Bundling and full-stack dev server
+Styling	Tailwind CSS 4.3.3 (@tailwindcss/vite), CSS custom properties	Dual-theme responsive UI and print styles
+Icons & Motion	lucide-react 0.546.0, motion 12.23.24	UI iconography and subtle interactions
+Backend Server	Express 4.21.2, dotenv 17.2.3	Protected API routes, caching, rate limiting, SPA hosting
+Auth & Database	firebase 13.4.0, firebase-admin 14.7.0	Client Auth/Firestore + server ID token verification
+Generative AI	@google/genai 2.4.0	Server-side Gemini itinerary/chat integration
+Public Data APIs	Wikipedia / Wikimedia Commons API, Open-Meteo Forecast API	Free destination photos/summaries and weather data
+Rules Linting	ESLint 10.16.0, @firebase/eslint-plugin-security-rules 0.0.2	Static audit of firestore.rules
+Architecture
+Development Mode (npm run dev): tsx server.ts starts the Express server on port 3000 (configurable via PORT) with Vite middleware mounted (vite.middlewares) so frontend and /api/* routes share one origin.
+Production Mode (npm run build + npm start): Vite builds the frontend into dist/ (and vite.config.ts copies src/assets/ to dist/src/assets/). server.ts serves static assets from dist/ and handles SPA fallback alongside /api/*.
+Authentication Flow: The React client authenticates users with Firebase Auth and sends Authorization: Bearer <idToken> on requests to /api/ai/* and /api/explore/*. Express verifies the token statelessly via firebase-admin/auth (initializeApp({ projectId }) — no service account JSON key required).
+Direct Client-to-Firebase Data Flow: Trips and itinerary items are queried and written directly from the browser to Cloud Firestore using real-time onSnapshot listeners and firestore.rules enforcement.
+Project Folder Structure
+Text
 /
-├── .env.example                 # Template env variable reference (GEMINI_API_KEY, APP_URL)
-├── eslint.config.js             # ESLint config for @firebase/eslint-plugin-security-rules
-├── firebase-blueprint.json      # JSON Schema & collection blueprint for Trip, Place, ItineraryItem
-├── firestore.rules              # Production Firestore Security Rules (owner-scoped + schema validated)
-├── index.html                   # HTML entry point with theme initialization script & Google Fonts
-├── metadata.json                # Application metadata
-├── package.json                 # Dependencies and npm scripts
-├── tsconfig.json                # TypeScript compiler options
-├── vite.config.ts               # Vite config + dist/src/assets copy plugin
+├── .env.example                 # Environment variable template (no real secrets)
+├── eslint.config.js             # ESLint config for firestore.rules security checks
+├── firebase-blueprint.json      # Firestore collection & schema reference
+├── firestore.rules              # Owner-scoped, schema-validated Firestore Security Rules
+├── index.html                   # HTML entry point, theme boot script, Google Fonts
+├── metadata.json                # App metadata and capability declaration
+├── package.json                 # Dependencies and scripts
+├── server.ts                    # Express entry point (auth, CORS, rate limits, APIs, Vite/static)
+├── tsconfig.json                # TypeScript configuration
+├── vite.config.ts               # Vite plugins + src/assets copy plugin
 ├── README.md                    # Project documentation
-├── TEST_RESULTS.md              # Structured test execution report
+├── server/
+│   ├── aiValidation.ts          # Request/response validation & sanitization for AI endpoints
+│   ├── destinationExplorerProxy.ts # Wikipedia/Wikimedia Commons proxy with cache & host allowlist
+│   ├── geminiPlanner.ts         # @google/genai server planner (default: gemini-3.5-flash-lite)
+│   └── travelCatalog.ts         # Server-side catalog & deterministic budget helper math
 └── src/
-    ├── App.tsx                  # Root controller: Auth listener, Firestore subscriptions, page routing, CRUD handlers
-    ├── main.tsx                 # React root wrapped with ErrorBoundary
-    ├── index.css                # Tailwind v4 import and typography/theme setup
-    ├── assets/images/           # Destination and attraction photography assets
+    ├── App.tsx                  # Root controller (Auth, Firestore sync, routing, theme, CRUD)
+    ├── main.tsx                 # React entry point wrapped in ErrorBoundary
+    ├── index.css                # Tailwind v4 import, Light/Dark CSS variables, @media print rules
+    ├── assets/images/           # Local destination and attraction photography assets
     ├── components/
-    │   ├── AuthGate.tsx         # Login / Register / Google Sign-In gate
-    │   ├── BudgetSummaryPage.tsx# INR cost breakdowns, daily spend bars, assumption controls
-    │   ├── DashboardPage.tsx    # Welcome hero, dynamic stats, trip cards, session activity log
-    │   ├── ErrorBoundary.tsx    # Top-level React crash/error fallback UI
-    │   ├── ExplorePlacesPage.tsx# Search, destination/category filters, Add-to-Day flow
-    │   ├── ItineraryPage.tsx    # Day-wise schedule editor + AI Travel Assistant panel
-    │   ├── Navbar.tsx           # Responsive header, active trip badge, quick presets, theme toggle, sign out
-    │   ├── PlaceArtwork.tsx     # Destination/place photo renderer with fallback SVG motifs
-    │   └── TripSetupPage.tsx    # Validated Create/Edit trip form and live budget preview
+    │   ├── AuthGate.tsx         # Email/Password & Google Sign-In UI
+    │   ├── BudgetSummaryPage.tsx# INR breakdowns, charts, debounced assumption controls
+    │   ├── DashboardPage.tsx    # Overview KPIs, trip spotlight, trip list, activity feed
+    │   ├── ErrorBoundary.tsx    # Top-level React error fallback UI
+    │   ├── ExpenseSplitterPanel.tsx # Equal split manager, balances, settlements (localStorage)
+    │   ├── ExplorePlacesPage.tsx# Worldwide Explorer + Curated India Hubs + Add-to-Trip modal
+    │   ├── ItineraryPage.tsx    # Day-wise timeline, editor, AI Travel Assistant
+    │   ├── Navbar.tsx           # Desktop sidebar, top bar, mobile drawer, theme toggle
+    │   ├── PlaceArtwork.tsx     # Safe photo renderer with gradient/icon fallback
+    │   ├── PrintableTripReport.tsx # Print-only PDF export layout
+    │   ├── TripCard.tsx         # Saved trip summary card
+    │   ├── TripSetupPage.tsx    # Validated create/edit trip form
+    │   └── TripWeatherPanel.tsx # Open-Meteo current & trip-date forecast panel
     ├── data/
-    │   └── sampleData.ts        # 5 destination configs, 30 curated places + 10 extras, starter itinerary builder
+    │   ├── placeCoordinates.ts  # Verified coordinates for the 5 curated hubs (used by weather)
+    │   └── sampleData.ts        # 5 hubs, 30 curated places + 10 extras, starter itinerary builder
     ├── lib/
-    │   ├── firebase.ts          # Firebase app, Auth, Google provider, Firestore init & connection test
-    │   └── firestoreError.ts    # OperationType enum, structured error logger, readable Auth/Firestore messages
+    │   ├── firebase.ts          # Firebase client initialization (Auth, Google provider, Firestore)
+    │   └── firestoreError.ts    # Error mapping & readable Auth/Firestore messages
     ├── services/
-    │   ├── aiPlannerService.ts  # RuleBasedDemoPlannerService (demo rule-based itinerary & chat engine)
-    │   └── firestoreService.ts  # Firestore queries, real-time listeners, and atomic batch CRUD helpers
+    │   ├── aiPlannerService.ts  # GeminiBackendPlannerService + RuleBasedDemoPlannerService fallback
+    │   ├── destinationExplorerService.ts # Authenticated explorer client with cache & fallback
+    │   ├── firestoreService.ts  # Firestore listeners, queries, and atomic batch CRUD helpers
+    │   └── weatherService.ts    # Open-Meteo API client, 30-min cache, request deduplication
+    ├── styles/
+    │   └── themeTokens.ts       # Light/Dark hex token mirror for programmatic SVG charts
     ├── types/
-    │   └── trip.ts              # Shared TypeScript interfaces & union types
+    │   └── trip.ts              # Shared TypeScript interfaces and union types
     └── utils/
-        └── budget.ts            # INR formatting, date math, and calculateBudgetSummary() engine
-```
-
-### Runtime Data Flow
-1. `src/main.tsx` mounts `<App />` inside `<ErrorBoundary />`.
-2. `src/App.tsx` subscribes to `onAuthStateChanged(auth, ...)`. Unauthenticated users are shown `<AuthGate />`.
-3. Once signed in, `App.tsx` fetches a valid ID token (`await user.getIdToken()`), loads curated places via `fetchCuratedPlaces(uid)`, and attaches `subscribeUserTripsAndItems(uid, ...)` for live updates to `trips` and `itinerary_items`.
-4. User actions (trip creation, editing, deletion, adding/editing/reordering/removing stops, applying AI plans, updating budget assumptions) call functions in `src/services/firestoreService.ts` and update local React state immediately after Firestore confirms writes (or debounce assumption updates over 800 ms).
-
----
-
-## 8. Firebase Authentication Setup
-
-Firebase Authentication is initialized in `src/lib/firebase.ts` using `getAuth(firebaseApp)` and `new GoogleAuthProvider()` (with `prompt: 'select_account'`).
-
-### Implemented Auth Capabilities (`src/components/AuthGate.tsx` & `src/App.tsx`)
-- **Email & Password Registration:** `createUserWithEmailAndPassword(auth, email, password)` followed by `updateProfile(cred.user, { displayName })` when a name is provided.
-- **Email & Password Sign-In:** `signInWithEmailAndPassword(auth, email, password)`.
-- **Google Sign-In:** `signInWithPopup(auth, googleProvider)`.
-- **Persistent Session & Logout:** `onAuthStateChanged(auth, ...)` restores sessions across browser reloads and clears user trip state on `signOut(auth)`.
-
-### Required Firebase Console Auth Configuration
-1. Open **Firebase Console** → Project **`ai-travel-planner-cd399`** → **Build → Authentication → Sign-in method**.
-2. Enable **Email/Password** and **Google** providers.
-3. Under **Authentication → Settings → Authorized domains**, add `localhost` (for local dev) and your deployed/preview hostnames (e.g., `*.run.app` or custom hosting domain) so Google Sign-In popups succeed.
-
----
-
-## 9. Firestore Database Structure
-
-Cloud Firestore uses the `(default)` database in project **`ai-travel-planner-cd399`** with three top-level collections (also documented in `firebase-blueprint.json`):
-
-```text
-(default) Firestore Database
-├── trips/{tripId}                  # User-owned trip configuration & INR budget assumptions
-├── itinerary_items/{itemId}        # Day-wise scheduled places/activities linked to a trip & owner
-└── places/{placeId}                # Optional read-only curated destination catalog
-```
-
-### Ownership & Relational Linkage
-- Every document in `trips` and `itinerary_items` stores **`owner_id`** equal to the authenticated user's Firebase Auth `uid`.
-- Every document in `itinerary_items` also stores **`trip_id`** referencing its parent `/trips/{tripId}` document.
-- Queries used by the application:
-  - `trips`: `where('owner_id', '==', uid)` with `limit(50)` (`onSnapshot`)
-  - `itinerary_items`: `where('owner_id', '==', uid)` with `limit(400)` (`onSnapshot`)
-  - `itinerary_items` (on trip delete): `where('owner_id', '==', uid)` + `where('trip_id', '==', tripId)` with `limit(200)` (`getDocs`)
-  - `places`: `query(collection(db, 'places'), limit(100))` (`getDocs`; falls back to local `CURATED_PLACES` if empty or inaccessible)
-
----
-
-## 10. Database Collections and Their Fields
-
-### Collection: `trips/{tripId}`
-
-| Field Name | Type | Constraints / Notes |
-| :--- | :--- | :--- |
-| `id` | `string` | Matches document ID `{tripId}`; `^[a-zA-Z0-9_\-]+$`, max 128 chars |
-| `owner_id` | `string` | Authenticated user's Firebase Auth UID (`request.auth.uid`) |
-| `destination` | `string` | One of `'jaipur'`, `'rishikesh'`, `'goa'`, `'manali'`, `'udaipur'` |
-| `start_date` | `string` | `YYYY-MM-DD` (10 chars) |
-| `end_date` | `string` | `YYYY-MM-DD` (10 chars), `end_date >= start_date` |
-| `daily_budget_paise` | `integer` | Daily group budget in integer paise (`INR * 100`), range `50000`–`100000000` |
-| `title` | `string` | Trip title, 2–120 chars |
-| `travellers` | `integer` | Group size, `1`–`20` |
-| `interests` | `array<string>` | Max 6 items from `['adventure', 'heritage', 'food', 'nature', 'shopping', 'culture']` |
-| `assumptions` | `map` | `{ transportTotal, accommodationPerNightPerPerson, foodPerDayPerPerson, miscTotal }` (all integers) |
-| `created_at` | `timestamp` | Firestore `serverTimestamp()` set on create (immutable) |
-| `updated_at` | `timestamp` | Firestore `serverTimestamp()` updated on every write |
-
-### Collection: `itinerary_items/{itemId}`
-
-| Field Name | Type | Constraints / Notes |
-| :--- | :--- | :--- |
-| `id` | `string` | Matches document ID `{itemId}`; `^[a-zA-Z0-9_\-]+$` |
-| `owner_id` | `string` | Authenticated user's Firebase Auth UID (`request.auth.uid`) |
-| `trip_id` | `string` | Parent trip ID in `trips/{tripId}` |
-| `place_id` | `string` | Curated place ID or `''` for custom activities |
-| `day` | `integer` | Trip day number (`1`–`14`) |
-| `sequence` | `integer` | Ordering index within a day (`1`–`100`) |
-| `name` | `string` | Place/activity name (1–140 chars) |
-| `destination` | `string` | Lowercase destination ID (`jaipur`, `rishikesh`, `goa`, `manali`, `udaipur`) |
-| `category` | `string` | `'Heritage'`, `'Adventure'`, `'Food & Markets'`, `'Nature & Views'`, or `'Culture'` |
-| `time_slot` | `string` | Suggested time string (e.g., `'09:30 AM'`), 1–40 chars |
-| `duration_hours` | `number` | `int` or `float`, range `0.5`–`16` |
-| `cost_per_person` | `integer` | Estimated cost per person in INR (`0`–`1000000`) |
-| `notes` | `string` | Student tip or custom note (max 500 chars) |
-| `recommendation_reason` | `string` | Rule-based rationale string or `''` (max 400 chars) |
-| `created_at` | `timestamp` | Firestore `serverTimestamp()` set on create (immutable) |
-| `updated_at` | `timestamp` | Firestore `serverTimestamp()` updated on every write |
-
-### Collection: `places/{placeId}` (Optional Cloud Catalog)
-
-| Field Name | Type | Notes |
-| :--- | :--- | :--- |
-| `id` | `string` | Place identifier |
-| `destination` | `string` | Destination ID |
-| `name` | `string` | Place name |
-| `interest` / `interests` | `string` / `array` | Mapped to app `TravelInterest` tags |
-| `category` | `string` | Mapped to app `PlaceCategory` |
-| `estimated_cost` | `integer` | Cost per person in INR |
-| `visit_minutes` | `integer` | Converted to `durationHours` (`visit_minutes / 60`) |
-| `best_time`, `short_description`, `image_url`, `student_discount_note`, `zone` | `string` | Optional display metadata (falls back to bundled `CURATED_PLACES`) |
-
----
-
-## 11. Firestore Security Rules and User Permissions
-
-Security rules are defined in `/firestore.rules` and verified locally using `npx eslint firestore.rules` (`@firebase/eslint-plugin-security-rules`):
-
-- **Default Deny-All:** `match /{document=**} { allow read, write: if false; }` blocks all unmatched paths.
-- **No Unauthenticated Access / No Test Mode:** Every allowed rule checks `request.auth != null`. `allow read, write: if true` is never used.
-- **Strict User Isolation on `trips` & `itinerary_items`:**
-  - `get` & `delete`: Require `existing().owner_id == request.auth.uid`.
-  - `list`: Require `resource.data.owner_id == request.auth.uid` (matching the client's `where('owner_id', '==', uid)` queries).
-  - `create`: Require `incoming().owner_id == request.auth.uid`, valid schema (`isValidTrip` / `isValidItineraryItem`), matching document ID, and `created_at == request.time && updated_at == request.time`.
-  - `update`: Require `existing().owner_id == request.auth.uid`, immutable `owner_id`, `id`, `trip_id`, and `created_at`, `updated_at == request.time`, and strict `affectedKeys().hasOnly(...)` allowlists.
-- **Parent Trip Ownership Verification on `itinerary_items`:**
-  - `create` validates `existsAfter(/databases/$(database)/documents/trips/$(incoming().trip_id))` and `getAfter(...).data.owner_id == request.auth.uid` (supporting atomic `writeBatch` trip+starter-item creation).
-  - `update` validates `exists(...)` and `get(...).data.owner_id == request.auth.uid` on the parent trip.
-- **Read-Only Curated Catalog (`places`):**
-  - `get` and `list` allowed only for signed-in users (`isSignedIn()`); `allow write: if false;` blocks all client writes.
-
-> **Important:** Because `ai-travel-planner-cd399` is an external Firebase project, `firestore.rules` must be manually published in **Firebase Console → `ai-travel-planner-cd399` → Firestore Database → Rules → Publish** before Firestore reads/writes will succeed at runtime.
-
----
-
-## 12. Local Installation and Setup Instructions
-
-### Prerequisites
-- **Node.js** v20+ (compatible with Vite 8 and TypeScript)
-- **npm** (comes with Node.js)
-- A Firebase project configured in `src/lib/firebase.ts` (currently wired to `ai-travel-planner-cd399`) with **Authentication** and **Cloud Firestore** enabled
-
-### Installation Steps
-```bash
-# 1. Navigate into the project directory
-cd <project-folder>
-
-# 2. Install all dependencies
+        ├── budget.ts            # INR formatting, date helpers, calculateBudgetSummary()
+        ├── expenseSplitter.ts   # Integer-paise split math, balances, localStorage helpers
+        └── tripSharing.ts       # Allowlisted read-only Web Share / Clipboard formatter
+Local Installation & Run Instructions
+Prerequisites
+Node.js 22+ (recommended for npm start running node server.ts directly)
+npm (or Bun, as bun.lock is present in the repository)
+Access to a Firebase project with Authentication and Cloud Firestore enabled
+Install & Run
+Bash
+# 1. Install dependencies
 npm install
-```
 
----
+# 2. (Optional) Copy environment template and configure server-side variables
+cp .env.example .env
 
-## 13. Environment Variables and Firebase Configuration
-
-1. **Firebase Web SDK Configuration (`src/lib/firebase.ts`):**
-   - The public client configuration (`apiKey`, `authDomain`, `projectId: "ai-travel-planner-cd399"`, `storageBucket`, `messagingSenderId`, `appId`) is configured directly in `src/lib/firebase.ts`.
-   - Firebase Web API keys are public client identifiers; actual data access control is enforced server-side by Firebase Authentication and `firestore.rules`.
-
-2. **Environment Template (`.env.example`):**
-   ```env
-   GEMINI_API_KEY="MY_GEMINI_API_KEY"
-   APP_URL="MY_APP_URL"
-   ```
-   - `GEMINI_API_KEY` and `APP_URL` are provided in `.env.example` as part of the workspace template for future server-side Gemini API integration. The current frontend application **does not** read `GEMINI_API_KEY` or make external Gemini API calls.
-
----
-
-## 14. How to Run the Application Locally
-
-```bash
-# Start Vite development server on http://localhost:3000
+# 3. Start full-stack development server (Express + Vite on http://localhost:3000)
 npm run dev
-
-# TypeScript type check (lint script)
+Available package.json Scripts
+Command	Script	Description
+npm run dev	tsx server.ts	Starts Express + Vite dev server on port 3000
+npm run lint	tsc --noEmit	Runs TypeScript type checking
+npm run build	vite build	Builds production frontend bundle into dist/
+npm start	node server.ts	Starts production server serving dist/ and /api/*
+npm run preview	vite preview	Previews static dist/ build without Express /api/* routes
+npm run clean	rm -rf dist server.js	Removes build output artifacts
+To audit Firestore security rules locally:
+Bash
+npx eslint firestore.rules
+Environment Variables
+Based on .env.example and direct process.env.* usage in server.ts, server/geminiPlanner.ts, and vite.config.ts:
+Variable	Required	Where Used	Purpose
+GEMINI_API_KEY	Optional (required for live Gemini AI)	server/geminiPlanner.ts	Server-side API key for @google/genai. If omitted or left as placeholder, AI endpoints return 503 and the client falls back to RuleBasedDemoPlannerService. Never expose to the browser.
+GEMINI_MODEL	Optional	server/geminiPlanner.ts	Overrides the default Gemini model (gemini-3.5-flash-lite).
+APP_URL	Optional	server.ts	Allowed CORS origin for API requests when deployed behind a custom URL.
+PORT	Optional	server.ts	HTTP server port (defaults to 3000).
+NODE_ENV	Optional	server.ts	Set to production to serve static files from dist/ instead of Vite dev middleware.
+FIREBASE_PROJECT_ID	Optional	server.ts	Firebase Admin project ID for ID token verification (defaults to ai-travel-planner-cd399).
+DISABLE_HMR	Optional	vite.config.ts	When 'true', disables Vite HMR and file watching.
+NOMINATIM_CONTACT	Unused legacy entry	.env.example only	Legacy placeholder retained in .env.example; no longer referenced by application code after map/Nominatim removal.
+Security note: Never commit real API keys, service account credentials, or .env files to version control.
+Firebase Setup Requirements
+The frontend connects to Firebase project ai-travel-planner-cd399 (configured in src/lib/firebase.ts). Note that the Firebase Web config values are public client identifiers; real access control is enforced by Firebase Authentication and Firestore Security Rules.
+1. Enable Authentication Providers
+In Firebase Console → ai-travel-planner-cd399 → Build → Authentication → Sign-in method:
+Enable Email/Password
+Enable Google
+Under Authentication → Settings → Authorized domains, ensure localhost and your hosting domain are listed.
+2. Firestore Collections & Security Rules
+Cloud Firestore ((default) database) uses three top-level collections:
+trips/{tripId} — User-owned trip configuration, dates, travellers, daily budget in integer paise (daily_budget_paise), interests, and budget assumptions.
+itinerary_items/{itemId} — User-owned scheduled stops linked via trip_id and owner_id (validating day 1–14, sequence 1–100, duration_hours 0.5–16, cost_per_person integer >= 0).
+places/{placeId} — Optional read-only curated catalog (readable by signed-in users, client writes blocked). The app falls back to bundled CURATED_PLACES if empty.
+Important: Because ai-travel-planner-cd399 is an external Firebase project, publish firestore.rules in Firebase Console → Build → Firestore Database → Rules before expecting cloud reads/writes to succeed.
+Key rule guarantees in firestore.rules:
+Default deny-all fallback (allow read, write: if false;).
+Owner isolation (owner_id == request.auth.uid) on all trips and itinerary_items operations.
+Parent trip ownership verification (existsAfter/getAfter on create, exists/get on update) for itinerary_items.
+Strict field allowlists, data-type/range checks, immutable IDs/owners/timestamps, and server timestamp checks (request.time).
+API & Backend Configuration
+All /api/* endpoints are served by server.ts with X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, Cross-Origin-Opener-Policy: same-origin-allow-popups, Cache-Control: no-store on API routes, same-origin CORS checks, 64 KB JSON body limits, and bounded per-instance in-memory rate limiting (trust proxy = 1).
+Endpoint	Method	Auth	Purpose
+/api/health	GET	Public (IP rate-limited)	Health status, Gemini configured flag, active model name, explore provider, rate-limit mode (no secrets exposed).
+/api/ai/status	GET	Firebase Bearer Token	Authenticated AI status and model check.
+/api/ai/generate	POST	Firebase Bearer Token	Generates a day-wise itinerary using Gemini (gemini-3.5-flash-lite by default).
+/api/ai/optimize	POST	Firebase Bearer Token	Optimizes an existing itinerary against a target budget cap.
+/api/ai/modify-day	POST	Firebase Bearer Token	Lightens or replans a specific itinerary day.
+/api/ai/chat	POST	Firebase Bearer Token	Processes conversational itinerary commands and optional proposed actions.
+/api/explore/status	GET	Firebase Bearer Token	Authenticated destination explorer status check.
+/api/explore/search	POST	Firebase Bearer Token	Searches worldwide destinations & landmarks via Wikipedia/Wikimedia Commons with 6-hour caching and HTTPS host allowlisting.
+Outbound Security Controls on /api/explore/search
+Strictly allowlists en.wikipedia.org for API fetches (7.5 s timeout, descriptive User-Agent).
+Strictly allowlists https: image URLs from upload.wikimedia.org, thumb.wikimedia.org, and en.wikipedia.org.
+Skips SVG icons, rendered SVG logos, flags, locator maps, disambiguation pages, and non-attraction/tragic-event articles.
+Never accepts arbitrary URLs from client requests.
+Testing & Verification
+No automated test runner (e.g., Vitest, Jest, Playwright) is currently configured in package.json. Available automated checks:
+Bash
+# TypeScript static type check
 npm run lint
 
-# Audit Firestore security rules with ESLint
-npx eslint firestore.rules
-
-# Create production bundle in dist/
+# Production bundle build check
 npm run build
 
-# Preview production bundle locally
-npm run preview
-```
-
----
-
-## 15. Deployment Instructions
-
-1. **Publish Firestore Rules:**
-   - Open [Firebase Console](https://console.firebase.google.com/) → **`ai-travel-planner-cd399`** → **Build → Firestore Database → Rules**.
-   - Paste the contents of `firestore.rules` (also accessible via the **Copy `firestore.rules`** button in the app's permission-error banner if displayed) and click **Publish**.
-
-2. **Verify Firebase Authentication Providers & Domains:**
-   - Ensure **Email/Password** and **Google** sign-in providers are enabled under **Authentication → Sign-in method**.
-   - Add your production domain (e.g., `your-app.web.app` or Cloud Run URL) under **Authentication → Settings → Authorized domains**.
-
-3. **Build & Host Static Frontend:**
-   ```bash
-   npm run build
-   ```
-   - `vite.config.ts` compiles the React app into `dist/` and copies `src/assets/` into `dist/src/assets/` so destination images resolve correctly.
-   - Deploy the `dist/` directory to any static host such as **Firebase Hosting**, **Vercel**, **Netlify**, or a static Cloud Run container.
-
----
-
-## 16. AI Travel Assistant Implementation
-
-**Disclosure — Rule-Based Demo Implementation (No Live Gemini API Integration):**  
-In `src/services/aiPlannerService.ts`, the exported `aiPlannerService` is an instance of `RuleBasedDemoPlannerService` implementing `AIPlannerProvider` with:
-- `mode: 'demo-rule-based'`
-- `engineLabel: 'Demo Rule-Based Assistant'`
-
-The UI explicitly labels this assistant as a **Demo Rule-Based Assistant** so users are not misled into thinking a live LLM is running.
-
-### How the Rule-Based Planner Works
-- **Destination Pool:** Pulls attractions strictly for the active destination from `CURATED_PLACES` + `DESTINATION_LOCAL_EXTRAS` (`src/data/sampleData.ts`).
-- **Scoring & Scheduling (`generateItinerary`):** Scores candidate places by matching `trip.interests`, optional `focusInterest`, affordability, and zone clustering; distributes stops across days without duplicates; and maps `bestTime` (`Morning`, `Afternoon`, `Evening`) to realistic clock slots (`09:00 AM`, `01:30 PM`, `05:30 PM`, etc.).
-- **Budget Optimization (`optimiseForBudget`):** Evaluates total trip expenses against `targetTotalBudgetCap`; iteratively swaps expensive scheduled stops with cheaper destination alternatives or drops highest-cost stops until expenses fit within budget (or emits warnings if fixed stay/transport/food already exceed the cap).
-- **Day Modification (`modifyDay`):** Supports `lighten` (keeps <= 2 lowest-cost/easiest stops on a specific day) and `replan` (selects unvisited alternatives for that day).
-- **Interactive Command Parser (`processChatCommand`):** Uses deterministic keyword/regex matching (parsing destination names, day counts, `"under Rs. <amount>"` caps, `"optimize"`, `"lighten day <n>"`, `"free"`, and interest keywords) to run the matching rule-based workflow and return a previewable `AIGeneratedPlanResult`.
-
----
-
-## 17. Current Limitations
-
-1. **No Live Generative AI Backend:** Although `@google/genai` and `.env.example` (`GEMINI_API_KEY`) exist in the repository template, no Gemini API requests are implemented yet; assistant responses come from deterministic client-side rules.
-2. **External Rule Deployment Dependency:** Because `ai-travel-planner-cd399` is an external Firebase project, Firestore operations return `permission-denied` until `firestore.rules` is manually published in Firebase Console.
-3. **Curated Offline Catalog Scope:** Covers 5 Indian destinations (`jaipur`, `rishikesh`, `goa`, `manali`, `udaipur`) with 30 main + 10 extra curated places rather than live Google Maps/Places search, live train/bus fares, or verified real-time opening hours.
-4. **Optional `places` Cloud Collection:** `fetchCuratedPlaces` reads from Firestore `/places` when populated, and silently falls back to bundled `CURATED_PLACES` when `/places` is empty.
-5. **Single-Owner Data Model & Session Activity Log:** Each trip belongs to a single `owner_id` (no multi-user shared editing yet), and the Dashboard's **Trip Activity** feed is stored in React state for the current session only.
-
----
-
-## 18. Future Enhancements
-
-1. **Live Gemini API Integration:** Connect `AIPlannerProvider` to a backend `/api/*` Express route using `@google/genai` and `GEMINI_API_KEY` for dynamic natural-language itinerary planning across any city in India.
-2. **Multi-User Group Collaboration & Expense Splitting:** Add `member_ids` / invite links in Firestore rules so every student in a group can view/edit shared trips and settle split expenses.
-3. **Live Maps & Transit Routing:** Integrate Google Maps Platform APIs for verified travel distances, route ordering, and real-time place hours.
-4. **Export & Offline Support:** Add PDF/printable itinerary export, WhatsApp-friendly trip summary sharing, and PWA offline caching.
-5. **Automated Test Suite:** Add Vitest unit tests (`calculateBudgetSummary`, `aiPlannerService`) and Firebase Emulator Suite integration tests for `firestore.rules` alongside Playwright E2E tests.
+# Static security audit of Firestore rules
+npx eslint firestore.rules
+Manual verification checklist (requires a running browser and live Firebase session):
+Sign in/out with Email/Password and Google Sign-In.
+Create, edit, and delete a trip in Firestore and verify updates persist after reload.
+Search both worldwide destinations (e.g., Varanasi, Paris, Tokyo) and curated India hubs; add an attraction to an existing trip and confirm duplicate prevention works.
+Add/edit/reorder/delete itinerary stops (including Undo) and test AI assistant fallback/live states.
+Adjust Budget Summary assumptions and verify Expense Splitter totals/settlements balance to zero.
+Test Light/Dark theme switching (including first-visit system preference), Share Trip, Print-to-PDF layout, and Weather refresh/unavailable fallback.
+Known Limitations
+Trip Destination Hub Constraint in Firestore Rules: firestore.rules restricts destination on trips and itinerary_items to the 5 curated hubs (jaipur, rishikesh, goa, manali, udaipur). When adding a worldwide attraction from Destination Explorer to an existing trip, the item is stored under the target trip's destinationId while preserving the attraction's real name, location, and Wikipedia attribution in notes.
+Local-Only Expense Splitter Storage: Shared expense records are stored in browser localStorage per user and trip rather than synced to Cloud Firestore, so they do not roam across devices or browsers.
+Single-Owner Data Model: Trips are private to a single owner_id (no real-time multi-user collaborative editing yet).
+Session-Only Activity Feed: The Dashboard's activity feed exists only in React state for the current session.
+External Public API Limits: Worldwide destination search depends on Wikipedia/Wikimedia Commons availability, and weather forecasts depend on Open-Meteo's free non-commercial forecast API (14-day window only, for the 5 curated hub coordinates).
+Per-Instance In-Memory Rate Limiting & Caching: Rate limits and the 6-hour explorer cache live in Node.js process memory rather than a distributed store like Redis.
+No Interactive Map or .ics Calendar Export: Interactive maps/routing and .ics calendar exports are intentionally not part of the current implementation.
+Legacy .env.example Entry: NOMINATIM_CONTACT remains in .env.example even though Nominatim is no longer used.
+No Automated Test Script: Unit/E2E test suites have not yet been added to package.json.
+Acknowledgements & Data Attribution
+Destination Photos & Summaries: Powered by free public Wikipedia and Wikimedia Commons APIs (credited directly inside the Destination Explorer UI and source links; images remain subject to their respective Wikimedia licenses).
+Weather Forecasts: Powered by Open-Meteo free forecast API (credited directly inside the Weather panel).
+AI Planning: Powered by the Google GenAI SDK (@google/genai) with graceful local rule-based fallback.
+Authentication & Persistence: Powered by Firebase Authentication and Cloud Firestore.
+Typography & Icons: Plus Jakarta Sans, DM Sans, JetBrains Mono, and Lucide Icons.
