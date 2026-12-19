@@ -16,7 +16,8 @@ Testing & Verification
 Known Limitations
 Acknowledgements & Data Attribution
 Project Overview & Objectives
-Planning a student or group trip often splits work across notes apps, image searches, spreadsheets, and manual cost splitting. AI Travel Planner brings these workflows into one responsive workspace backed by user-isolated cloud storage:
+Planning a student or group trip often splits work across notes apps, image searches, spreadsheets, and manual cost splitting.
+AI Travel Planner brings these workflows into one responsive workspace backed by user-isolated cloud storage:
 Authenticated Personal Workspace — Secure sign-in via Firebase Authentication (Email/Password and Google Sign-In) with private, owner-scoped Firestore data.
 Worldwide Destination Discovery — Photo-backed search for cities, regions, and countries using Wikipedia and Wikimedia Commons, alongside a curated student-budget catalog of 5 Indian hubs.
 Structured Trip & Itinerary Planning — Validated trip creation (dates, group size, daily budget, interests) and editable day-wise schedules with reordering, notes, and undo on delete.
@@ -75,12 +76,12 @@ Authentication: Email/Password registration/sign-in (updateProfile display name)
 Firestore Sync: Real-time onSnapshot subscriptions for user-owned trips and itinerary_items, atomic writeBatch writes, optional read-only places catalog loading (with fallback to bundled CURATED_PLACES), and strict owner-based firestore.rules.
 AI vs. Rule-Based Fallback Behavior
 This project uses a hybrid dual-engine design (src/services/aiPlannerService.ts + server/geminiPlanner.ts):
-Live Gemini AI Backend (GeminiBackendPlannerService -> /api/ai/*):
+Live Gemini AI Backend (GeminiBackendPlannerService -> /api/ai/*)
 Uses the official @google/genai SDK on the Express server (server/geminiPlanner.ts), defaulting to model gemini-3.5-flash-lite (overrideable via GEMINI_MODEL).
 Runs only when GEMINI_API_KEY is configured on the server and the user passes Firebase ID token verification.
 Supports structured JSON itinerary generation (/api/ai/generate), budget optimization (/api/ai/optimize), day lightening/replanning (/api/ai/modify-day), and conversational commands (/api/ai/chat), validated and sanitized server-side by server/aiValidation.ts.
 Returns engineSource: 'gemini-backend' along with the model identifier.
-Deterministic Rule-Based Fallback (RuleBasedDemoPlannerService):
+Deterministic Rule-Based Fallback (RuleBasedDemoPlannerService)
 Built directly into src/services/aiPlannerService.ts using local destination pools (CURATED_PLACES + DESTINATION_LOCAL_EXTRAS), interest/zone/budget scoring, iterative cost trimming, and regex/keyword chat parsing.
 Automatically activates if GEMINI_API_KEY is missing/unconfigured, the request times out, or Gemini returns a transient upstream error (429, 5xx).
 Does not fall back on authentication/authorization failures (401/403) or malformed request payloads (400/413/415).
@@ -105,60 +106,60 @@ Direct Client-to-Firebase Data Flow: Trips and itinerary items are queried and w
 Project Folder Structure
 Text
 /
-├── .env.example                 # Environment variable template (no real secrets)
-├── eslint.config.js             # ESLint config for firestore.rules security checks
-├── firebase-blueprint.json      # Firestore collection & schema reference
-├── firestore.rules              # Owner-scoped, schema-validated Firestore Security Rules
-├── index.html                   # HTML entry point, theme boot script, Google Fonts
-├── metadata.json                # App metadata and capability declaration
-├── package.json                 # Dependencies and scripts
-├── server.ts                    # Express entry point (auth, CORS, rate limits, APIs, Vite/static)
-├── tsconfig.json                # TypeScript configuration
-├── vite.config.ts               # Vite plugins + src/assets copy plugin
-├── README.md                    # Project documentation
+├── .env.example                       # Environment variable template (no real secrets)
+├── eslint.config.js                   # ESLint config for firestore.rules security checks
+├── firebase-blueprint.json            # Firestore collection & schema reference
+├── firestore.rules                    # Owner-scoped, schema-validated Firestore Security Rules
+├── index.html                         # HTML entry point, theme boot script, Google Fonts
+├── metadata.json                      # App metadata and capability declaration
+├── package.json                       # Dependencies and scripts
+├── server.ts                          # Express entry point (auth, CORS, rate limits, APIs, Vite/static)
+├── tsconfig.json                      # TypeScript configuration
+├── vite.config.ts                     # Vite plugins + src/assets copy plugin
+├── README.md                          # Project documentation
 ├── server/
-│   ├── aiValidation.ts          # Request/response validation & sanitization for AI endpoints
-│   ├── destinationExplorerProxy.ts # Wikipedia/Wikimedia Commons proxy with cache & host allowlist
-│   ├── geminiPlanner.ts         # @google/genai server planner (default: gemini-3.5-flash-lite)
-│   └── travelCatalog.ts         # Server-side catalog & deterministic budget helper math
+│   ├── aiValidation.ts                # Request/response validation & sanitization for AI endpoints
+│   ├── destinationExplorerProxy.ts    # Wikipedia/Wikimedia Commons proxy with cache & host allowlist
+│   ├── geminiPlanner.ts               # @google/genai server planner (default: gemini-3.5-flash-lite)
+│   └── travelCatalog.ts               # Server-side catalog & deterministic budget helper math
 └── src/
-    ├── App.tsx                  # Root controller (Auth, Firestore sync, routing, theme, CRUD)
-    ├── main.tsx                 # React entry point wrapped in ErrorBoundary
-    ├── index.css                # Tailwind v4 import, Light/Dark CSS variables, @media print rules
-    ├── assets/images/           # Local destination and attraction photography assets
+    ├── App.tsx                        # Root controller (Auth, Firestore sync, routing, theme, CRUD)
+    ├── main.tsx                       # React entry point wrapped in ErrorBoundary
+    ├── index.css                      # Tailwind v4 import, Light/Dark CSS variables, @media print rules
+    ├── assets/images/                 # Local destination and attraction photography assets
     ├── components/
-    │   ├── AuthGate.tsx         # Email/Password & Google Sign-In UI
-    │   ├── BudgetSummaryPage.tsx# INR breakdowns, charts, debounced assumption controls
-    │   ├── DashboardPage.tsx    # Overview KPIs, trip spotlight, trip list, activity feed
-    │   ├── ErrorBoundary.tsx    # Top-level React error fallback UI
-    │   ├── ExpenseSplitterPanel.tsx # Equal split manager, balances, settlements (localStorage)
-    │   ├── ExplorePlacesPage.tsx# Worldwide Explorer + Curated India Hubs + Add-to-Trip modal
-    │   ├── ItineraryPage.tsx    # Day-wise timeline, editor, AI Travel Assistant
-    │   ├── Navbar.tsx           # Desktop sidebar, top bar, mobile drawer, theme toggle
-    │   ├── PlaceArtwork.tsx     # Safe photo renderer with gradient/icon fallback
-    │   ├── PrintableTripReport.tsx # Print-only PDF export layout
-    │   ├── TripCard.tsx         # Saved trip summary card
-    │   ├── TripSetupPage.tsx    # Validated create/edit trip form
-    │   └── TripWeatherPanel.tsx # Open-Meteo current & trip-date forecast panel
+    │   ├── AuthGate.tsx               # Email/Password & Google Sign-In UI
+    │   ├── BudgetSummaryPage.tsx      # INR breakdowns, charts, debounced assumption controls
+    │   ├── DashboardPage.tsx          # Overview KPIs, trip spotlight, trip list, activity feed
+    │   ├── ErrorBoundary.tsx          # Top-level React error fallback UI
+    │   ├── ExpenseSplitterPanel.tsx   # Equal split manager, balances, settlements (localStorage)
+    │   ├── ExplorePlacesPage.tsx      # Worldwide Explorer + Curated India Hubs + Add-to-Trip modal
+    │   ├── ItineraryPage.tsx          # Day-wise timeline, editor, AI Travel Assistant
+    │   ├── Navbar.tsx                 # Desktop sidebar, top bar, mobile drawer, theme toggle
+    │   ├── PlaceArtwork.tsx           # Safe photo renderer with gradient/icon fallback
+    │   ├── PrintableTripReport.tsx    # Print-only PDF export layout
+    │   ├── TripCard.tsx               # Saved trip summary card
+    │   ├── TripSetupPage.tsx          # Validated create/edit trip form
+    │   └── TripWeatherPanel.tsx       # Open-Meteo current & trip-date forecast panel
     ├── data/
-    │   ├── placeCoordinates.ts  # Verified coordinates for the 5 curated hubs (used by weather)
-    │   └── sampleData.ts        # 5 hubs, 30 curated places + 10 extras, starter itinerary builder
+    │   ├── placeCoordinates.ts        # Verified coordinates for the 5 curated hubs (used by weather)
+    │   └── sampleData.ts              # 5 hubs, 30 curated places + 10 extras, starter itinerary builder
     ├── lib/
-    │   ├── firebase.ts          # Firebase client initialization (Auth, Google provider, Firestore)
-    │   └── firestoreError.ts    # Error mapping & readable Auth/Firestore messages
+    │   ├── firebase.ts                # Firebase client initialization (Auth, Google provider, Firestore)
+    │   └── firestoreError.ts          # Error mapping & readable Auth/Firestore messages
     ├── services/
-    │   ├── aiPlannerService.ts  # GeminiBackendPlannerService + RuleBasedDemoPlannerService fallback
+    │   ├── aiPlannerService.ts        # GeminiBackendPlannerService + RuleBasedDemoPlannerService fallback
     │   ├── destinationExplorerService.ts # Authenticated explorer client with cache & fallback
-    │   ├── firestoreService.ts  # Firestore listeners, queries, and atomic batch CRUD helpers
-    │   └── weatherService.ts    # Open-Meteo API client, 30-min cache, request deduplication
+    │   ├── firestoreService.ts        # Firestore listeners, queries, and atomic batch CRUD helpers
+    │   └── weatherService.ts          # Open-Meteo API client, 30-min cache, request deduplication
     ├── styles/
-    │   └── themeTokens.ts       # Light/Dark hex token mirror for programmatic SVG charts
+    │   └── themeTokens.ts             # Light/Dark hex token mirror for programmatic SVG charts
     ├── types/
-    │   └── trip.ts              # Shared TypeScript interfaces and union types
+    │   └── trip.ts                    # Shared TypeScript interfaces and union types
     └── utils/
-        ├── budget.ts            # INR formatting, date helpers, calculateBudgetSummary()
-        ├── expenseSplitter.ts   # Integer-paise split math, balances, localStorage helpers
-        └── tripSharing.ts       # Allowlisted read-only Web Share / Clipboard formatter
+        ├── budget.ts                  # INR formatting, date helpers, calculateBudgetSummary()
+        ├── expenseSplitter.ts         # Integer-paise split math, balances, localStorage helpers
+        └── tripSharing.ts             # Allowlisted read-only Web Share / Clipboard formatter
 Local Installation & Run Instructions
 Prerequisites
 Node.js 22+ (recommended for npm start running node server.ts directly)
@@ -187,6 +188,15 @@ Bash
 npx eslint firestore.rules
 Environment Variables
 Based on .env.example and direct process.env.* usage in server.ts, server/geminiPlanner.ts, and vite.config.ts:
+Env
+# GEMINI_API_KEY: Required for live Gemini AI API calls (server-side only).
+GEMINI_API_KEY="MY_GEMINI_API_KEY"
+
+# APP_URL: Hosted URL allowed for API CORS requests.
+APP_URL="MY_APP_URL"
+
+# NOMINATIM_CONTACT: Legacy unused placeholder retained in .env.example.
+NOMINATIM_CONTACT=""
 Variable	Required	Where Used	Purpose
 GEMINI_API_KEY	Optional (required for live Gemini AI)	server/geminiPlanner.ts	Server-side API key for @google/genai. If omitted or left as placeholder, AI endpoints return 503 and the client falls back to RuleBasedDemoPlannerService. Never expose to the browser.
 GEMINI_MODEL	Optional	server/geminiPlanner.ts	Overrides the default Gemini model (gemini-3.5-flash-lite).
@@ -198,7 +208,8 @@ DISABLE_HMR	Optional	vite.config.ts	When 'true', disables Vite HMR and file watc
 NOMINATIM_CONTACT	Unused legacy entry	.env.example only	Legacy placeholder retained in .env.example; no longer referenced by application code after map/Nominatim removal.
 Security note: Never commit real API keys, service account credentials, or .env files to version control.
 Firebase Setup Requirements
-The frontend connects to Firebase project ai-travel-planner-cd399 (configured in src/lib/firebase.ts). Note that the Firebase Web config values are public client identifiers; real access control is enforced by Firebase Authentication and Firestore Security Rules.
+The frontend connects to Firebase project ai-travel-planner-cd399 (configured in src/lib/firebase.ts).
+Firebase Web config values are public client identifiers; real access control is enforced by Firebase Authentication and Firestore Security Rules.
 1. Enable Authentication Providers
 In Firebase Console → ai-travel-planner-cd399 → Build → Authentication → Sign-in method:
 Enable Email/Password
@@ -216,7 +227,10 @@ Owner isolation (owner_id == request.auth.uid) on all trips and itinerary_items 
 Parent trip ownership verification (existsAfter/getAfter on create, exists/get on update) for itinerary_items.
 Strict field allowlists, data-type/range checks, immutable IDs/owners/timestamps, and server timestamp checks (request.time).
 API & Backend Configuration
-All /api/* endpoints are served by server.ts with X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, Cross-Origin-Opener-Policy: same-origin-allow-popups, Cache-Control: no-store on API routes, same-origin CORS checks, 64 KB JSON body limits, and bounded per-instance in-memory rate limiting (trust proxy = 1).
+All /api/* endpoints are served by server.ts with standard security and protection controls:
+Response headers: X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin, Cross-Origin-Opener-Policy: same-origin-allow-popups, and Cache-Control: no-store on API routes.
+Same-origin CORS checks and 64 KB JSON body limits.
+Bounded per-instance in-memory rate limiting (trust proxy = 1).
 Endpoint	Method	Auth	Purpose
 /api/health	GET	Public (IP rate-limited)	Health status, Gemini configured flag, active model name, explore provider, rate-limit mode (no secrets exposed).
 /api/ai/status	GET	Firebase Bearer Token	Authenticated AI status and model check.
@@ -232,7 +246,8 @@ Strictly allowlists https: image URLs from upload.wikimedia.org, thumb.wikimedia
 Skips SVG icons, rendered SVG logos, flags, locator maps, disambiguation pages, and non-attraction/tragic-event articles.
 Never accepts arbitrary URLs from client requests.
 Testing & Verification
-No automated test runner (e.g., Vitest, Jest, Playwright) is currently configured in package.json. Available automated checks:
+No automated test runner (e.g., Vitest, Jest, Playwright) is currently configured in package.json.
+Available automated checks:
 Bash
 # TypeScript static type check
 npm run lint
@@ -242,7 +257,8 @@ npm run build
 
 # Static security audit of Firestore rules
 npx eslint firestore.rules
-Manual verification checklist (requires a running browser and live Firebase session):
+Manual Verification Checklist
+Requires a running browser and live Firebase session:
 Sign in/out with Email/Password and Google Sign-In.
 Create, edit, and delete a trip in Firestore and verify updates persist after reload.
 Search both worldwide destinations (e.g., Varanasi, Paris, Tokyo) and curated India hubs; add an attraction to an existing trip and confirm duplicate prevention works.
