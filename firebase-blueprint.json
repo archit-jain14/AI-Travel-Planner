@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "Trip": {
+      "title": "Trip",
+      "description": "User-owned student group trip configuration and INR budget assumptions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "owner_id": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this trip.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "destination": {
+          "type": "string",
+          "enum": ["jaipur", "rishikesh", "goa", "manali", "udaipur"]
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "daily_budget_paise": {
+          "type": "integer",
+          "description": "Daily group budget stored in integer paise (INR * 100)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "travellers": {
+          "type": "integer"
+        },
+        "interests": {
+          "type": "array"
+        },
+        "assumptions": {
+          "type": "object"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "owner_id",
+        "destination",
+        "start_date",
+        "end_date",
+        "daily_budget_paise",
+        "title",
+        "travellers",
+        "interests",
+        "assumptions",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "Place": {
+      "title": "Place",
+      "description": "Curated destination attraction readable by authenticated users.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "destination": {
+          "type": "string",
+          "enum": ["jaipur", "rishikesh", "goa", "manali", "udaipur"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "interest": {
+          "type": "string",
+          "enum": ["adventure", "heritage", "food", "nature", "shopping", "culture"]
+        },
+        "estimated_cost": {
+          "type": "integer"
+        },
+        "visit_minutes": {
+          "type": "integer"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Heritage", "Adventure", "Food & Markets", "Nature & Views", "Culture"]
+        },
+        "best_time": {
+          "type": "string",
+          "enum": ["Morning", "Afternoon", "Evening"]
+        },
+        "short_description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "image_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "student_discount_note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "zone": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "id",
+        "destination",
+        "name",
+        "interest",
+        "estimated_cost",
+        "visit_minutes"
+      ]
+    },
+    "ItineraryItem": {
+      "title": "ItineraryItem",
+      "description": "Scheduled activity or place belonging to a user's trip.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "owner_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "trip_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "place_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "day": {
+          "type": "integer"
+        },
+        "sequence": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "destination": {
+          "type": "string",
+          "enum": ["jaipur", "rishikesh", "goa", "manali", "udaipur"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Heritage", "Adventure", "Food & Markets", "Nature & Views", "Culture"]
+        },
+        "time_slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "duration_hours": {
+          "type": "number"
+        },
+        "cost_per_person": {
+          "type": "integer"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "recommendation_reason": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "owner_id",
+        "trip_id",
+        "place_id",
+        "day",
+        "sequence",
+        "name",
+        "destination",
+        "category",
+        "time_slot",
+        "duration_hours",
+        "cost_per_person",
+        "notes",
+        "recommendation_reason",
+        "created_at",
+        "updated_at"
+      ]
+    }
+  },
+  "firestore": {
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "User-owned group trips scoped by owner_id."
+    },
+    "/places/{placeId}": {
+      "schema": { "$ref": "#/entities/Place" },
+      "description": "Curated destination catalog readable by authenticated users."
+    },
+    "/itinerary_items/{itemId}": {
+      "schema": { "$ref": "#/entities/ItineraryItem" },
+      "description": "Trip itinerary stops linked via trip_id and owner_id."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "AI Travel Planner",
+  "description": "Student-friendly group travel planner for Indian destinations with interactive itineraries, curated budget places, and live INR cost tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

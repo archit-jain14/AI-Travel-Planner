@@ -1,0 +1,194 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDestination(dest) {
+      return dest in ['jaipur', 'rishikesh', 'goa', 'manali', 'udaipur'];
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['Heritage', 'Adventure', 'Food & Markets', 'Nature & Views', 'Culture'];
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidAssumptions(a) {
+      return a is map
+        && a.keys().hasAll(['transportTotal', 'accommodationPerNightPerPerson', 'foodPerDayPerPerson', 'miscTotal'])
+        && a.keys().hasOnly(['transportTotal', 'accommodationPerNightPerPerson', 'foodPerDayPerPerson', 'miscTotal'])
+        && a.transportTotal is int && a.transportTotal >= 0 && a.transportTotal <= 10000000
+        && a.accommodationPerNightPerPerson is int && a.accommodationPerNightPerPerson >= 0 && a.accommodationPerNightPerPerson <= 1000000
+        && a.foodPerDayPerPerson is int && a.foodPerDayPerPerson >= 0 && a.foodPerDayPerPerson <= 1000000
+        && a.miscTotal is int && a.miscTotal >= 0 && a.miscTotal <= 10000000;
+    }
+
+    function isValidTrip(data, tripId) {
+      return data.keys().hasAll([
+          'id', 'owner_id', 'destination', 'start_date', 'end_date',
+          'daily_budget_paise', 'title', 'travellers', 'interests',
+          'assumptions', 'created_at', 'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'id', 'owner_id', 'destination', 'start_date', 'end_date',
+          'daily_budget_paise', 'title', 'travellers', 'interests',
+          'assumptions', 'created_at', 'updated_at'
+        ])
+        && isValidId(data.id) && data.id == tripId
+        && data.owner_id is string && data.owner_id.size() >= 1 && data.owner_id.size() <= 128
+        && data.owner_id == request.auth.uid
+        && isValidDestination(data.destination)
+        && isValidDateStr(data.start_date)
+        && isValidDateStr(data.end_date)
+        && data.end_date >= data.start_date
+        && data.daily_budget_paise is int
+        && data.daily_budget_paise >= 50000
+        && data.daily_budget_paise <= 100000000
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.travellers is int && data.travellers >= 1 && data.travellers <= 20
+        && data.interests is list && data.interests.size() <= 6
+        && (data.interests.size() == 0 || (
+          data.interests[0] is string
+          && data.interests.hasOnly(['adventure', 'heritage', 'food', 'nature', 'shopping', 'culture'])
+        ))
+        && isValidAssumptions(data.assumptions)
+        && data.created_at is timestamp
+        && data.updated_at is timestamp;
+    }
+
+    function isValidItineraryItem(data, itemId) {
+      return data.keys().hasAll([
+          'id', 'owner_id', 'trip_id', 'place_id', 'day', 'sequence',
+          'name', 'destination', 'category', 'time_slot', 'duration_hours',
+          'cost_per_person', 'notes', 'recommendation_reason',
+          'created_at', 'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'id', 'owner_id', 'trip_id', 'place_id', 'day', 'sequence',
+          'name', 'destination', 'category', 'time_slot', 'duration_hours',
+          'cost_per_person', 'notes', 'recommendation_reason',
+          'created_at', 'updated_at'
+        ])
+        && isValidId(data.id) && data.id == itemId
+        && data.owner_id is string && data.owner_id.size() >= 1 && data.owner_id.size() <= 128
+        && data.owner_id == request.auth.uid
+        && isValidId(data.trip_id)
+        && data.place_id is string && data.place_id.size() <= 128
+        && (data.place_id == '' || isValidId(data.place_id))
+        && data.day is int && data.day >= 1 && data.day <= 14
+        && data.sequence is int && data.sequence >= 1 && data.sequence <= 100
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && isValidDestination(data.destination)
+        && isValidCategory(data.category)
+        && data.time_slot is string && data.time_slot.size() >= 1 && data.time_slot.size() <= 40
+        && (data.duration_hours is int || data.duration_hours is float)
+        && data.duration_hours >= 0.5 && data.duration_hours <= 16
+        && data.cost_per_person is int && data.cost_per_person >= 0 && data.cost_per_person <= 1000000
+        && data.notes is string && data.notes.size() <= 500
+        && data.recommendation_reason is string && data.recommendation_reason.size() <= 400
+        && data.created_at is timestamp
+        && data.updated_at is timestamp;
+    }
+
+    // --- Collection: trips ---
+    match /trips/{tripId} {
+      allow get: if isSignedIn() && isValidId(tripId) && existing().owner_id == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.owner_id == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(tripId)
+        && isValidTrip(incoming(), tripId)
+        && incoming().created_at == request.time
+        && incoming().updated_at == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(tripId)
+        && isValidTrip(incoming(), tripId)
+        && existing().owner_id == request.auth.uid
+        && incoming().owner_id == existing().owner_id
+        && incoming().id == existing().id
+        && incoming().created_at == existing().created_at
+        && incoming().updated_at == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'destination', 'start_date', 'end_date', 'daily_budget_paise',
+            'title', 'travellers', 'interests', 'assumptions', 'updated_at'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['interests', 'updated_at'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['assumptions', 'updated_at'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'destination', 'end_date', 'daily_budget_paise', 'assumptions', 'updated_at'
+          ])
+        );
+
+      allow delete: if isSignedIn() && isValidId(tripId) && existing().owner_id == request.auth.uid;
+    }
+
+    // --- Collection: places (Curated Read-Only Catalog for Authenticated Users) ---
+    match /places/{placeId} {
+      allow get: if isSignedIn() && isValidId(placeId);
+      allow list: if isSignedIn();
+      allow write: if false;
+    }
+
+    // --- Collection: itinerary_items ---
+    match /itinerary_items/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && existing().owner_id == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.owner_id == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(itemId)
+        && isValidItineraryItem(incoming(), itemId)
+        && incoming().created_at == request.time
+        && incoming().updated_at == request.time
+        && existsAfter(/databases/$(database)/documents/trips/$(incoming().trip_id))
+        && getAfter(/databases/$(database)/documents/trips/$(incoming().trip_id)).data.owner_id == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && isValidId(itemId)
+        && isValidItineraryItem(incoming(), itemId)
+        && existing().owner_id == request.auth.uid
+        && incoming().owner_id == existing().owner_id
+        && incoming().id == existing().id
+        && incoming().trip_id == existing().trip_id
+        && incoming().created_at == existing().created_at
+        && incoming().updated_at == request.time
+        && exists(/databases/$(database)/documents/trips/$(existing().trip_id))
+        && get(/databases/$(database)/documents/trips/$(existing().trip_id)).data.owner_id == request.auth.uid
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'day', 'sequence', 'name', 'category', 'time_slot',
+            'duration_hours', 'cost_per_person', 'notes',
+            'recommendation_reason', 'updated_at'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['sequence', 'updated_at'])
+        );
+
+      allow delete: if isSignedIn() && isValidId(itemId) && existing().owner_id == request.auth.uid;
+    }
+  }
+}

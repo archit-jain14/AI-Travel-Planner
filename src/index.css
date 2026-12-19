@@ -1,0 +1,324 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   AI Travel Planner — Phase 1 Centralized Design System
+   Light & Dark Theme Tokens (Teal Primary Accent + Grey-Green Neutrals)
+   ============================================================================ */
+
+:root {
+  /* Backgrounds & Surfaces */
+  --surface-canvas: #f4f8f7;
+  --surface-card: #ffffff;
+  --surface-subtle: #ebf2f1;
+  --surface-elevated: #ffffff;
+  --surface-hover: #e1ecea;
+  --surface-accent-tint: #dcefeb;
+  --surface-hero: #183331;
+  --surface-hero-deep: #112523;
+  --surface-scrim: rgba(17, 37, 35, 0.72);
+
+  /* Text Hierarchy */
+  --text-primary: #183331;
+  --text-secondary: #64748b;
+  --text-muted: #5b6d80;
+  --text-accent: #0d9488;
+  --text-on-accent: #ffffff;
+  --text-on-hero: #e7f3f0;
+  --text-on-hero-muted: #b7ccc7;
+
+  /* Accent & Interactive */
+  --accent-primary: #0d9488;
+  --accent-primary-hover: #0f766e;
+  --accent-soft-highlight: #5eead4;
+  --accent-warm: #b45309;
+  --accent-warm-surface: #fef6ee;
+  --accent-warm-border: rgba(217, 119, 6, 0.35);
+
+  /* Semantic Status Tokens */
+  --status-success-text: #0f766e;
+  --status-success-bg: #dcefeb;
+  --status-success-border: rgba(13, 148, 136, 0.32);
+
+  --status-warning-text: #9a4a09;
+  --status-warning-bg: #fef6ee;
+  --status-warning-border: rgba(217, 119, 6, 0.38);
+
+  --status-danger-text: #b91c1c;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: rgba(220, 38, 38, 0.28);
+
+  /* Borders & Dividers */
+  --border-subtle: #dfeae8;
+  --border-default: #cbdcd9;
+  --border-strong: #b0c7c3;
+  --border-accent: rgba(13, 148, 136, 0.38);
+  --divider-hairline: #e4eeec;
+
+  /* Buttons & Input States */
+  --btn-primary-bg: #0d9488;
+  --btn-primary-hover: #0f766e;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-hover: #ebf2f1;
+  --btn-secondary-border: #cbdcd9;
+  --btn-secondary-text: #183331;
+  --input-bg: #ffffff;
+  --input-border: #cbdcd9;
+  --input-placeholder: #64748b;
+
+  /* Cards, Radii, Shadows & Motion */
+  --shadow-card: 0 1px 2px rgba(24, 51, 49, 0.04);
+  --shadow-card-hover: 0 10px 26px -10px rgba(24, 51, 49, 0.14);
+  --shadow-popover: 0 16px 36px -10px rgba(24, 51, 49, 0.18);
+  --shadow-control: 0 1px 2px rgba(24, 51, 49, 0.06);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 9999px;
+
+  --space-section: 2rem;
+  --space-card: 1.5rem;
+  --space-grid: 1.25rem;
+
+  /* Focus & Disabled */
+  --focus-ring: #0d9488;
+  --disabled-opacity: 0.55;
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark {
+  /* Backgrounds & Surfaces */
+  --surface-canvas: #142321;
+  --surface-card: #203330;
+  --surface-subtle: #192b28;
+  --surface-elevated: #263d39;
+  --surface-hover: #2d4743;
+  --surface-accent-tint: #294641;
+  --surface-hero: #1a2e2b;
+  --surface-hero-deep: #142321;
+  --surface-scrim: rgba(12, 22, 20, 0.78);
+
+  /* Text Hierarchy */
+  --text-primary: #e7f3f0;
+  --text-secondary: #a7bbb5;
+  --text-muted: #8ea59f;
+  --text-accent: #36b8aa;
+  --text-on-accent: #0f1f1d;
+  --text-on-hero: #e7f3f0;
+  --text-on-hero-muted: #a7bbb5;
+
+  /* Accent & Interactive */
+  --accent-primary: #36b8aa;
+  --accent-primary-hover: #47c9bb;
+  --accent-soft-highlight: #36b8aa;
+  --accent-warm: #f59e0b;
+  --accent-warm-surface: rgba(245, 158, 11, 0.12);
+  --accent-warm-border: rgba(245, 158, 11, 0.36);
+
+  /* Semantic Status Tokens */
+  --status-success-text: #4fd1c5;
+  --status-success-bg: rgba(54, 184, 170, 0.14);
+  --status-success-border: rgba(54, 184, 170, 0.36);
+
+  --status-warning-text: #fbbf24;
+  --status-warning-bg: rgba(245, 158, 11, 0.12);
+  --status-warning-border: rgba(245, 158, 11, 0.36);
+
+  --status-danger-text: #fca5a5;
+  --status-danger-bg: rgba(127, 29, 29, 0.4);
+  --status-danger-border: rgba(248, 113, 113, 0.36);
+
+  /* Borders & Dividers */
+  --border-subtle: #2b423e;
+  --border-default: #37524e;
+  --border-strong: #466661;
+  --border-accent: rgba(54, 184, 170, 0.45);
+  --divider-hairline: #283d3a;
+
+  /* Buttons & Input States */
+  --btn-primary-bg: #36b8aa;
+  --btn-primary-hover: #47c9bb;
+  --btn-primary-text: #0f1f1d;
+  --btn-secondary-bg: #263d39;
+  --btn-secondary-hover: #2d4743;
+  --btn-secondary-border: #37524e;
+  --btn-secondary-text: #e7f3f0;
+  --input-bg: #172725;
+  --input-border: #37524e;
+  --input-placeholder: #839b95;
+
+  /* Cards & Shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-card-hover: 0 12px 30px -10px rgba(0, 0, 0, 0.44);
+  --shadow-popover: 0 18px 40px -10px rgba(0, 0, 0, 0.56);
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.26);
+
+  /* Focus */
+  --focus-ring: #36b8aa;
+}
+
+@theme inline {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Semantic Color Utilities (automatically follow Light/Dark CSS variables) */
+  --color-canvas: var(--surface-canvas);
+  --color-surface: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-accent-tint: var(--surface-accent-tint);
+  --color-hero: var(--surface-hero);
+  --color-hero-deep: var(--surface-hero-deep);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent-ink: var(--text-accent);
+  --color-on-accent: var(--text-on-accent);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-soft: var(--accent-soft-highlight);
+  --color-warm: var(--accent-warm);
+  --color-warm-surface: var(--accent-warm-surface);
+
+  --color-status-success: var(--status-success-text);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-warning: var(--status-warning-text);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-danger: var(--status-danger-text);
+  --color-status-danger-bg: var(--status-danger-bg);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-default);
+  --color-line-emphasis: var(--border-strong);
+  --color-line-accent: var(--border-accent);
+  --color-divider: var(--divider-hairline);
+
+  --color-input-bg: var(--input-bg);
+  --color-input-border: var(--input-border);
+  --color-input-placeholder: var(--input-placeholder);
+
+  --color-focus: var(--focus-ring);
+
+  --radius-card: var(--radius-lg);
+  --radius-control: var(--radius-md);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-popover: var(--shadow-popover);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: light;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .app-surface-card {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+    transition: border-color 180ms var(--ease-ui), box-shadow 180ms var(--ease-ui), transform 180ms var(--ease-ui);
+  }
+
+  .app-surface-subtle {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .app-btn-primary {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    transition: background-color 160ms var(--ease-ui), opacity 160ms var(--ease-ui);
+  }
+
+  .app-btn-primary:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover);
+  }
+
+  .app-btn-secondary {
+    background-color: var(--btn-secondary-bg);
+    border: 1px solid var(--btn-secondary-border);
+    color: var(--btn-secondary-text);
+    transition: background-color 160ms var(--ease-ui), border-color 160ms var(--ease-ui);
+  }
+
+  .app-btn-secondary:hover:not(:disabled) {
+    background-color: var(--btn-secondary-hover);
+  }
+
+  .app-input-field {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-primary);
+    transition: border-color 160ms var(--ease-ui), box-shadow 160ms var(--ease-ui);
+  }
+
+  .app-input-field::placeholder {
+    color: var(--input-placeholder);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #183331 !important;
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #printable-trip-report {
+    display: block !important;
+  }
+}

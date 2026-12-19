@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Travel Planner — Student Group Trip & Budget Planner</title>
+    <meta
+      name="description"
+      content="Plan budget-friendly student group trips across India and worldwide with photo-based destination discovery, day-wise timelines, and real-time INR budget tracking."
+    />
+    <meta property="og:title" content="AI Travel Planner — Student Group Trip & Budget Planner" />
+    <meta
+      property="og:description"
+      content="Plan budget-friendly student group trips across India and worldwide with photo-based destination discovery, day-wise timelines, and real-time INR budget tracking."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('ai-travel-planner-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F4F8F7] dark:bg-[#142321] text-[#183331] dark:text-[#E7F3F0] antialiased selection:bg-[#0D9488]/15 dark:selection:bg-[#36B8AA]/25 selection:text-[#183331] dark:selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
