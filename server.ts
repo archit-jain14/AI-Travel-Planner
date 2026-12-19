@@ -60,6 +60,7 @@ const rawPort = Number(process.env.PORT);
 const PORT =
   Number.isInteger(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const IS_VERCEL = Boolean(process.env.VERCEL);
 const FIREBASE_PROJECT_ID =
   process.env.FIREBASE_PROJECT_ID?.trim() || 'ai-travel-planner-cd399';
 
@@ -333,10 +334,49 @@ const authenticatedExploreRateLimiter = createRateLimiter({
   keyGenerator: (req) => req.authUser?.uid || req.ip || 'unknown',
 });
 
-async function startServer() {
-  const app = express();
+// Centralized error handler without leaking secrets or stack traces
+function centralizedErrorHandler(
+  err: unknown,
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  if (res.headersSent) {
+    return next(err);
+  }
 
-  app.disable('x-powered-by');
+  const errorObj = err as { status?: number; type?: string; message?: string };
+  if (errorObj?.type === 'entity.too.large' || errorObj?.status === 413) {
+    return res.status(413).json({
+      error: 'Request payload exceeds the 64 KB limit.',
+    });
+  }
+
+  if (err instanceof SyntaxError && errorObj?.status === 400) {
+    return res.status(400).json({
+      error: 'Malformed JSON in request body.',
+    });
+  }
+
+  const requestUrl = req.originalUrl || req.path;
+  console.error(
+    `[server] Unhandled error on ${req.method} ${requestUrl}: ${
+      err instanceof Error ? err.message : 'Unknown error'
+    }`
+  );
+
+  if (requestUrl.startsWith('/api') || req.path.startsWith('/api')) {
+    return res.status(500).json({
+      error: 'Internal server error.',
+    });
+  }
+
+  return res.status(500).send('Internal server error.');
+}
+
+export const app = express();
+
+app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
   app.use(securityHeadersMiddleware);
@@ -606,7 +646,11 @@ async function startServer() {
     });
   });
 
-  // Frontend middleware / static production hosting
+  // API error handler ensures /api errors return JSON on both Vercel and standalone Node
+  app.use('/api', centralizedErrorHandler);
+
+async function startServer() {
+  // Frontend middleware / static production hosting (local dev & standalone Node hosting)
   if (!IS_PRODUCTION) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -634,41 +678,7 @@ async function startServer() {
     });
   }
 
-  // Centralized error handler without leaking secrets or stack traces
-  app.use(
-    (err: unknown, req: Request, res: Response, next: NextFunction) => {
-      if (res.headersSent) {
-        return next(err);
-      }
-
-      const errorObj = err as { status?: number; type?: string; message?: string };
-      if (errorObj?.type === 'entity.too.large' || errorObj?.status === 413) {
-        return res.status(413).json({
-          error: 'Request payload exceeds the 64 KB limit.',
-        });
-      }
-
-      if (err instanceof SyntaxError && errorObj?.status === 400) {
-        return res.status(400).json({
-          error: 'Malformed JSON in request body.',
-        });
-      }
-
-      console.error(
-        `[server] Unhandled error on ${req.method} ${req.path}: ${
-          err instanceof Error ? err.message : 'Unknown error'
-        }`
-      );
-
-      if (req.path.startsWith('/api')) {
-        return res.status(500).json({
-          error: 'Internal server error.',
-        });
-      }
-
-      return res.status(500).send('Internal server error.');
-    }
-  );
+  app.use(centralizedErrorHandler);
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(
@@ -679,4 +689,9 @@ async function startServer() {
   });
 }
 
-void startServer();
+// Only start the standalone HTTP listener / Vite middleware outside Vercel Serverless
+if (!IS_VERCEL) {
+  void startServer();
+}
+
+export default app;
